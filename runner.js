@@ -1,4 +1,4 @@
-import { phaseAt, total, soundAt } from './sequence.js';
+import { phaseAt, total, soundAt, RING } from './sequence.js';
 import { Player, keepAwake, settings, say, primeSpeech } from './sound.js';
 import { $, setText as set, notice, full, tint, timeOfDay, calm } from './ui.js';
 import { clock, words } from './kitchen.js';
@@ -22,7 +22,7 @@ const sounds = {
   hold: (t) => player.bell(t, 587, 0.8, 0.22),
   out: (t) => player.bell(t, 330, 1.4, 0.4),
 };
-let seq, epoch, wallStart, nextSecond, pump, raf, running = false, userPaused = false, shown = '', said = '';
+let seq, epoch, wallStart, nextSecond, pump, raf, running = false, userPaused = false, shown = '', said = '', quiet;
 const elapsed = () => player.now - epoch;
 const remember = () => {
   if (!seq.wall || !running) return settings.write(SAVED, null);
@@ -38,7 +38,7 @@ export function unfinished() {
 
 function schedule() {
   if (!running || !player.on) return;
-  const until = elapsed() + AHEAD, end = total(seq);
+  const until = elapsed() + AHEAD, end = total(seq) + (seq.ring ? RING : 0);
   while (nextSecond <= until && nextSecond <= end) {
     const s = soundAt(nextSecond, seq), at = epoch + nextSecond;
     if (s && at >= player.now - 0.02) sounds[s](Math.max(at, player.now));
@@ -61,6 +61,7 @@ export async function run(q, at = 0) {
     stop(); player.drop();
     return notice('The sound did not start. Press Start again. If it still fails, open this page in Safari instead of from the Home Screen, or restart the iPhone.');
   }
+  clearTimeout(quiet);
   running = true; userPaused = false; shown = said = '';
   $('pause').textContent = 'Pause'; $('stop').textContent = 'Stop'; $('skip').hidden = !!q.noSkip;
   $('run').dataset.look = q.look || '';
@@ -113,7 +114,7 @@ function draw() {
     // The number itself stretches wider through an effort and relaxes through a rest.
     $('count').style.setProperty('--wdth', Math.round({ grow: 60 + 90 * pull, shrink: 150 - 90 * pull, wide: 150 }[p.pull] ?? 60));
     const after = phaseAt(p.end, seq);
-    set($('next'), seq.showEnd ? `Finishes at ${timeOfDay(Date.now() + (total(seq) - t) * 1000)}, ${clock((total(seq) - t) * 1000)} left`
+    set($('next'), seq.showEnd === 'time' ? `Finishes at ${timeOfDay(Date.now() + (total(seq) - t) * 1000)}` : seq.showEnd ? `Finishes at ${timeOfDay(Date.now() + (total(seq) - t) * 1000)}, ${clock((total(seq) - t) * 1000)} left`
       : whole || seq.look === 'disc' ? '' : after.done ? 'Last one' : `Next: ${fill(after.title, after)}, ${words(after.sec)}`);
     if (said !== p.start + fill(p.title, p)) {
       said = p.start + fill(p.title, p);
@@ -136,11 +137,11 @@ function finish() {
   string(1, 9); $('disc').style.setProperty('--left', '0deg');
   delete document.body.dataset.paused;
   $('pause').textContent = 'Again'; $('skip').hidden = true; $('stop').textContent = 'Close';
-  keepAwake('run', false);
-  setTimeout(() => { if (!running) player.suspend(); }, 4500);
+  clearTimeout(quiet);
+  quiet = setTimeout(() => { if (!running) { player.suspend(); keepAwake('run', false); } }, seq.ring ? RING * 1000 + 2000 : 4500);
 }
 function stop() {
-  running = false;
+  running = false; clearTimeout(quiet);
   if (seq) remember();
   clearInterval(pump); cancelAnimationFrame(raf);
   player.silence(); player.suspend(); keepAwake('run', false);
@@ -169,7 +170,7 @@ function catchUp() {
   if (Math.abs(real - elapsed()) < 1) return;
   const over = real >= total(seq);
   moveTo(Math.min(real, total(seq)));
-  if (over) sounds[seq.doneCue || 'done'](player.now + 0.05);
+  if (over && !seq.ring) sounds[seq.doneCue || 'done'](player.now + 0.05);
 }
 // A call, Siri or the lock screen can halt the sound; show that as a pause.
 function sync() {

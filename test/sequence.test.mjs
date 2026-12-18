@@ -9,4 +9,6 @@ assert.equal(run({ ...q, lead: [], times: 0 }, 15), 'GtttR..GtttR..G');
 assert.equal(run({ lead: [], body: [{ sec: 6, cue: 'go', tick: 3 }], times: 2 }, 13), 'G..tttG..tttD');
 assert.equal(phaseAt(5.99, q).title, 'W'); assert.equal(phaseAt(6, q).title, 'R'); assert.equal(phaseAt(9, q).lap, 2);
 assert.equal(phaseAt(13, q).done, true);
+const r = { lead: [], body: [{ sec: 4 }], times: 1, ring: true };
+assert.equal(run(r, 12), '....D..D..D.'); assert.equal(soundAt(64, r), null); assert.equal(soundAt(61, r), 'done');
 console.log('sequence ok');

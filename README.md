@@ -13,14 +13,15 @@ Timers and clocks for everyday use, as a web app for iPhone, tablet and computer
 | Focus | Work blocks with short and long breaks |
 | Breathing | Breathing patterns with soft tones, or a quiet bell |
 | Stopwatch | Laps, fastest and slowest; keeps counting while the phone is locked |
-| Countdown | Days and hours to any date |
+| Countdown | Set hours, minutes and seconds; rings for a minute or until you stop it |
+| Days until | Days and hours to any date |
 | World clock | Any city, with the difference from local time |
 | Bedside clock | Dim red digits on black |
 | Children's timer | A coloured disc that shrinks |
 | Chess and games | Two-player clock, with added seconds or new time for every turn |
 | Astro frames | Counts exposures, shows total light and the finish time, on a dark red screen |
 
-Each tool has its own address, for example https://alexoff-dev.github.io/timer/#cooking. What you enter is stored on the device where you enter it. **Move my lists to another device** on the home screen sends recipes, workouts, brews, countdowns and cities as a file or a code.
+Each tool has its own address, for example https://alexoff-dev.github.io/timer/#cooking. What you enter is stored on the device where you enter it. **Move my lists to another device** on the home screen sends recipes, workouts, brews, dates and cities as a file or a code.
 
 ## On iPhone
 

@@ -22,7 +22,7 @@
     <div class="g-blue"><a href="#stretching">Stretching<small data-status="stretching"></small></a><a href="#workout">Workout<small data-status="workout"></small></a></div>
     <div class="g-yellow"><a href="#cooking">Cooking<small data-status="cooking"></small></a><a href="#coffee">Coffee<small data-status="coffee"></small></a></div>
     <div class="g-green"><a href="#focus">Focus<small data-status="focus"></small></a><a href="#breathing">Breathing<small data-status="breathing"></small></a></div>
-    <div class="g-white"><a href="#stopwatch">Stopwatch<small data-status="stopwatch"></small></a><a href="#dates">Countdown<small data-status="dates"></small></a><a href="#world">World clock<small data-status="world"></small></a><a href="#bedside">Bedside clock<small data-status="bedside"></small></a></div>
+    <div class="g-white"><a href="#countdown">Countdown<small data-status="countdown"></small></a><a href="#stopwatch">Stopwatch<small data-status="stopwatch"></small></a><a href="#dates">Days until<small data-status="dates"></small></a><a href="#world">World clock<small data-status="world"></small></a><a href="#bedside">Bedside clock<small data-status="bedside"></small></a></div>
     <div class="g-orange"><a href="#children">Children’s timer<small data-status="children"></small></a><a href="#chess">Chess and games<small data-status="chess"></small></a></div>
     <div class="g-navy"><a href="#astro">Astro frames<small data-status="astro"></small></a></div>
   </nav>
@@ -121,6 +121,7 @@
   <button type="button" class="solid wide" id="b-new">New brew</button>
 </main>
 
+<main data-tool="countdown" data-g="white" hidden><h1>Countdown</h1><form id="count-form"></form></main>
 <main data-tool="focus" data-g="green" hidden><h1>Focus</h1><form id="focus-form"></form></main>
 <main data-tool="breathing" data-g="green" hidden><h1>Breathing</h1><form id="breath-form"></form></main>
 <main data-tool="astro" data-g="navy" id="astro" hidden><h1>Astro frames</h1><form id="astro-form"></form></main>
@@ -135,13 +136,13 @@
 </main>
 
 <main data-tool="dates" data-g="white" id="dates" hidden>
-  <h1>Countdown</h1>
+  <h1>Days until</h1>
   <div id="d-list" class="board"></div>
   <form id="d-form">
-    <h2>New countdown</h2>
+    <h2>New date</h2>
     <label class="text">What are you waiting for?<input id="d-name" maxlength="60" autocomplete="off" required></label>
     <div class="exact two"><label>Date<input id="d-day" type="date" required></label><label>Time<input id="d-time" type="time"></label></div>
-    <button type="submit" class="solid wide">Add countdown</button>
+    <button type="submit" class="solid wide">Add date</button>
   </form>
 </main>
 
@@ -153,7 +154,7 @@
 
 <main data-tool="transfer" data-g="white" hidden>
   <h1>Move lists</h1>
-  <p class="intro">Recipes, workouts, brews, countdowns and cities are stored on each device separately. Send them from one and add them on the other. Nothing is uploaded to the internet by this app.</p>
+  <p class="intro">Recipes, workouts, brews, dates and cities are stored on each device separately. Send them from one and add them on the other. Nothing is uploaded to the internet by this app.</p>
   <h2>From this device</h2>
   <div class="pair"><button type="button" class="solid" id="t-share">Send a file</button><button type="button" id="t-copy">Copy as a code</button></div>
   <p id="t-sent" class="note" role="status" hidden></p>

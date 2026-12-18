@@ -4,6 +4,31 @@ import { run, getReady } from './runner.js';
 import { total } from './sequence.js';
 import { clock } from './kitchen.js';
 
+/* Countdown */
+const column = (id, label, max) => `<div><label for="${id}">${label}</label><button type="button" data-step="${id}" data-by="1" aria-label="${label}: 1 more">+</button>
+  <input id="${id}" type="number" inputmode="numeric" min="0" max="${max}" required><button type="button" data-step="${id}" data-by="-1" aria-label="${label}: 1 less">−</button></div>`;
+const presets = { '1 min': 60, '3 min': 180, '5 min': 300, '10 min': 600, '15 min': 900, '20 min': 1200, '30 min': 1800, '45 min': 2700, '1 h': 3600, '2 h': 7200 };
+$('count-form').innerHTML = `<div class="hms">${column('n-h', 'Hours', 23)}${column('n-m', 'Minutes', 59)}${column('n-s', 'Seconds', 59)}</div>
+  <div class="chips">${Object.entries(presets).map(([t, s]) => `<button type="button" data-set="${s}">${t}</button>`).join('')}</div>
+  ${switchRow('n-tick', 'Tick every second', 'Off: it ticks only for the last three')}${startBar('n')}`;
+$('count-form').addEventListener('click', (e) => {
+  const s = +e.target.dataset.set;
+  if (!s) return;
+  $('n-h').value = Math.floor(s / 3600); $('n-m').value = Math.floor(s / 60) % 60; $('n-s').value = 0;
+  $('n-h').dispatchEvent(new Event('change', { bubbles: true }));
+});
+$('count-form').addEventListener('focusin', (e) => { if (e.target.type === 'number') e.target.select(); });
+const countSeconds = (v) => v.h * 3600 + v.m * 60 + v.s;
+form('count-form', 'timer.countdown', { h: 0, m: 5, s: 0, tick: false }, {
+  prefix: 'n-',
+  changed(v) {
+    $('n-total').textContent = countSeconds(v) ? 'Rings for a minute, or until you stop it' : 'Set a time first';
+    $('count-form').querySelector('.start').disabled = !countSeconds(v);
+  },
+  start: (v) => countSeconds(v) && run({ lead: [], times: 1, wall: true, ring: true, noSkip: true, showEnd: 'time', name: 'Countdown', doneTitle: 'Time is up', doneText: '',
+    body: [{ title: 'Countdown', sec: countSeconds(v), color: 'stretch', tick: v.tick || 3 }] }),
+});
+
 /* Focus */
 $('focus-form').innerHTML = `<div class="times">${bigField('f-work', 'Focus, minutes', 1, 180, 5, 'done-bg')}${bigField('f-rest', 'Short break, minutes', 1, 60, 1, 'break')}</div>
   ${numberRow('f-long', 'Long break, minutes', 1, 90, 5)}${numberRow('f-every', 'Focus blocks before a long break', 2, 10, 1)}${startBar('f')}`;

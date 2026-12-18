@@ -305,7 +305,7 @@ body:not([data-view=run]) #flood { display: none; }
 #count[data-len='7'] { --fit: 12.5vw; }
 #count[data-still=true][data-len='4'] { --fit: 37vw; }
 #count[data-still=true][data-len='5'] { --fit: 29vw; }
-#count[data-still=true][data-len='7'] { --fit: 21vw; }
+#count[data-still=true][data-len='7'] { --fit: 32vw; }
 [data-look^=disc] #count[data-len] { --fit: 20vw; }
 [data-phase=done] [data-look] #count[data-len] { --fit: 42vw; }
 .chips button { border-radius: 1.5rem; font-weight: 650; }
@@ -321,3 +321,13 @@ body:not([data-view=run]) #flood { display: none; }
 .pick input:focus-visible + span { outline: 3px solid currentColor; outline-color: var(--navy); outline-offset: 3px; }
 textarea { display: block; width: 100%; margin-top: .25rem; padding: .75rem; border: 2px solid #101c5259; border-radius: .75rem; background: var(--white); color: var(--navy); font: inherit; resize: vertical; overflow-wrap: anywhere; }
 #t-found { margin-top: 1rem; padding: .9rem 1.1rem; border-radius: 1rem; background: var(--white); font-weight: 650; }
+
+/* Countdown */
+.hms { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 1.5rem; overflow: hidden; }
+.hms > div { display: grid; justify-items: center; gap: .6rem; padding: 1rem .25rem 1.1rem; }
+.hms > div:nth-child(1) { background: var(--band-blue); color: var(--white); } .hms > div:nth-child(2) { background: var(--band-yellow); } .hms > div:nth-child(3) { background: var(--band-green); color: var(--white); }
+.hms label { font-weight: 650; }
+.hms input { width: 100%; text-align: center; background: none; border: 0; padding: 0; appearance: textfield; -moz-appearance: textfield; font-size: 4.5rem; line-height: 1; font-weight: 800; font-stretch: 85%; border-radius: .5rem; }
+.hms button { width: 3.75rem; height: 3rem; border-radius: 1.5rem; background: var(--white); color: var(--navy); font-size: 1.75rem; font-weight: 700; line-height: 1; transition: transform .2s cubic-bezier(.2, 2, .4, 1); }
+.hms button:active { transform: scale(.92); }
+#count[data-still=true][data-len='8'] { --fit: 27vw; }

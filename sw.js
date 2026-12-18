@@ -1,5 +1,5 @@
 // Newest version when online, saved copy when offline.
-const CACHE = 'timer-v3';
+const CACHE = 'timer-v4';
 const FILES = ['./', 'style.css', 'app.js', 'ui.js', 'sound.js', 'sequence.js', 'runner.js', 'intervals.js', 'plans.js', 'sessions.js', 'clocks.js', 'chess.js', 'transfer.js', 'merge.js', 'cooking.js', 'kitchen.js', 'manifest.webmanifest', 'fonts/anybody.woff2', 'icons/icon-192.png', 'icons/icon-180.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(
