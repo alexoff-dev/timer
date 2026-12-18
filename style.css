@@ -99,3 +99,88 @@ input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance:
   * { transition: none !important; }
   #count { font-variation-settings: 'wdth' 100; }
 }
+
+/* Shared */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#setup, #cook { padding-bottom: calc(env(safe-area-inset-bottom) + 5.5rem); }
+.go { bottom: calc(env(safe-area-inset-bottom) + 4.25rem); padding-bottom: .75rem; }
+#tabs {
+  position: fixed; inset: auto 0 0; display: flex; gap: .5rem; justify-content: center; background: var(--chalk);
+  padding: .5rem 1rem calc(env(safe-area-inset-bottom) + .5rem); border-top: 1px solid #101c5226;
+}
+#tabs button { flex: 1; max-width: 14.5rem; height: 3.25rem; border-radius: 1.625rem; background: none; font-weight: 700; }
+#tabs [aria-current] { background: var(--navy); color: var(--white); }
+#ringing {
+  position: fixed; inset: calc(env(safe-area-inset-top) + .4rem) 1rem auto; max-width: 28rem; margin: 0 auto; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem .75rem .75rem 1.25rem;
+  border-radius: 1.5rem; background: var(--navy); color: var(--white); border: 2px solid var(--white); font-weight: 700;
+}
+[data-view=run] #ringing { inset: calc(env(safe-area-inset-top) + 4.5rem) 1rem auto; }
+#ringing button { flex: none; min-width: 4.5rem; height: 3rem; border-radius: 1.5rem; background: var(--white); color: var(--navy); font-weight: 700; }
+
+/* Cooking */
+#cook { max-width: 30rem; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 1.25rem) 1rem calc(env(safe-area-inset-bottom) + 6rem); }
+#board:empty + p + section h2 { margin-top: .5rem !important; }
+#cook h2, dialog h2 { font-size: 1.25rem; font-weight: 800; font-stretch: 120%; margin: 1.75rem 0 .75rem; }
+dialog h2 { margin-top: 0; }
+h3 { font-size: 1.125rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+#cook button, dialog button { min-height: 2.75rem; padding: 0 1rem; border-radius: 1.5rem; font-weight: 650; background: color-mix(in srgb, currentColor 14%, transparent); }
+#cook button.solid, dialog button.solid { background: var(--navy); color: var(--white); }
+#cook button.solid:disabled, dialog button:disabled { opacity: .4; }
+#soundoff { background: var(--white); padding: .9rem; margin-bottom: 1rem; }
+#soundoff button { display: block; margin-bottom: .5rem; background: var(--navy); color: var(--white); }
+#board { display: grid; }
+.dish { padding: 1rem; }
+.dish:first-child { border-radius: 1.5rem 1.5rem 0 0; }
+.dish:last-child { border-radius: 0 0 1.5rem 1.5rem; }
+.dish:only-child { border-radius: 1.5rem; }
+.plain { background: var(--white); }
+.plain + .plain { border-top: 1px solid #101c5226; }
+.c0 { background: var(--band-yellow); } .c1 { background: var(--band-blue); color: var(--white); }
+.c2 { background: #ff8a5c; } .c3 { background: var(--band-green); color: var(--white); }
+.dish header { display: flex; align-items: center; gap: .75rem; }
+.dish header h3 { flex: 1; }
+.dish header span { font-size: .9375rem; white-space: nowrap; }
+.step { font-size: 1.5rem; font-weight: 650; line-height: 1.2; margin: .75rem 0 1rem; overflow-wrap: anywhere; }
+#cook .c1 .solid, #cook .c3 .solid, #cook .ring .solid { background: var(--white); color: var(--navy); }
+.wide { width: 100%; font-size: 1.25rem; min-height: 3.5rem !important; }
+.move, .acts, .pair { display: flex; gap: .5rem; }
+.move { margin-top: .5rem; }
+.move button, .acts button, .pair button { flex: 1; padding: 0 .5rem; }
+.move + .timer, .timer + .timer { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.what { font-weight: 650; overflow-wrap: anywhere; }
+.left {
+  font-size: 4rem; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; margin: .35rem 0 .5rem;
+  font-variation-settings: 'wdth' var(--wdth, 60); transition: font-variation-settings .25s;
+}
+.timer .band { height: .75rem; margin-bottom: .75rem; }
+.held .left { opacity: .5; }
+.timer.ring { background: var(--navy); color: var(--white); border-radius: 1rem; padding: 1rem; border: 0; animation: ring 1.25s steps(2, jump-none) infinite; }
+.timer.ring .left { font-size: 1.75rem; }
+@keyframes ring { from { box-shadow: 0 0 0 0 var(--white); } to { box-shadow: 0 0 0 5px var(--white); } }
+.text { display: block; font-weight: 600; }
+.text input, .exact input { display: block; width: 100%; height: 3rem; margin-top: .25rem; padding: 0 .75rem; border: 2px solid #101c5259; border-radius: .75rem; background: var(--white); color: var(--navy); font-size: 1.125rem; font-weight: 500; }
+.chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: .75rem 0; }
+#cook .chips button { padding: 0; background: var(--white); min-height: 3rem; }
+.exact { display: flex; gap: .5rem; align-items: end; }
+.exact label { font-weight: 600; flex: 0 1 4.75rem; min-width: 0; }
+.exact button { flex: 1; min-height: 3rem !important; }
+.recipe { display: flex; align-items: center; gap: .5rem; padding: .75rem 0; border-bottom: 1px solid #101c5226; }
+.recipe div { flex: 1; min-width: 0; }
+.recipe p { font-size: .9375rem; }
+.pair { margin-top: 1rem; }
+#cook section:last-child { margin-top: 1.5rem; border-top: 1px solid #101c5226; }
+.note { margin-top: 1rem; font-size: .9375rem; }
+dialog {
+  width: min(32rem, 100vw); max-width: none; max-height: 100dvh; margin: auto; border: 0; background: var(--chalk); color: var(--navy);
+  padding: calc(env(safe-area-inset-top) + 1.25rem) 1rem 0; border-radius: 1.5rem; overflow: auto; overscroll-behavior: contain;
+}
+dialog::backdrop { background: #101c52b3; }
+#e-steps { padding-left: 1.5rem; margin: 1rem 0; display: grid; gap: 1.25rem; }
+#e-steps li::marker { font-weight: 800; }
+#e-steps .exact { margin-top: .5rem; }
+#e-steps .exact button { padding: 0 .25rem; }
+.foot { position: sticky; bottom: 0; display: flex; gap: .5rem; background: var(--chalk); padding: 1rem 0 calc(env(safe-area-inset-bottom) + 1rem); margin-top: 1rem; }
+.foot button { flex: 1; padding: 0 .5rem !important; }
+@media (max-width: 33rem) { dialog { width: 100vw; height: 100dvh; border-radius: 0; margin: 0; } #plan { height: auto; margin-top: auto; border-radius: 1.5rem 1.5rem 0 0; } }
+@media (prefers-reduced-motion: reduce) { .timer.ring { animation: none; } .left { font-variation-settings: 'wdth' 90; } }

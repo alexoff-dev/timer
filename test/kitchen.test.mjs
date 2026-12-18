@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import * as k from '../kitchen.js';
+let t = k.makeTimer('a', 'Rice', 600, 1000);
+assert.equal(k.remaining(t, 61000), 540000);
+t = k.pauseTimer(t, 61000); assert.equal(k.remaining(t, 9e9), 540000); assert.equal(k.isRinging(t, 9e9), false);
+t = k.resumeTimer(t, 100000); assert.equal(t.deadline, 640000);
+assert.equal(k.isRinging(t, 640000), true);
+assert.equal(k.remaining(k.addTime(t, 60000, 700000), 700000), 60000);
+assert.equal(k.remaining(k.addTime(t, 60000, 600000), 600000), 100000);
+const A = { steps: [{ sec: 600 }, { sec: 0 }] }, B = { steps: [{ sec: 1500 }, { sec: 1200 }] };
+assert.deepEqual(k.planTogether([A, B]).map((p) => p.wait), [0, 2100]);
+assert.equal(k.clock(59001), '1:00'); assert.equal(k.clock(3661000), '1:01:01');
+assert.equal(k.words(3660), '1 h 1 min');
+console.log('kitchen ok');

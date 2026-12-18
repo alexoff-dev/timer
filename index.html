@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stretch timer</title>
-<meta name="description" content="Ticks every second while you stretch, beeps when it is time to change.">
+<title>Timer</title>
+<meta name="description" content="Interval timer for stretching and step-by-step timers for cooking.">
 <meta name="theme-color" content="#dfe6f3">
-<meta name="apple-mobile-web-app-title" content="Stretch">
+<meta name="apple-mobile-web-app-title" content="Timer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -16,7 +16,7 @@
 <body data-view="setup">
 
 <main id="setup">
-  <h1>Stretch timer</h1>
+  <h1>Stretching</h1>
   <form id="form">
     <div class="times">
       <div class="field stretch">
@@ -47,7 +47,7 @@
     <label class="row"><span>Repeat until I stop it</span><input id="endless" type="checkbox" role="switch"></label>
     <label class="row"><span>Get ready for 5 seconds first</span><input id="ready" type="checkbox" role="switch"></label>
     <label class="row"><span>Tick during breaks too</span><input id="restTick" type="checkbox" role="switch"></label>
-    <label class="row"><span>Keep my music playing<small>The silent switch will then mute the timer</small></span><input id="mix" type="checkbox" role="switch"></label>
+    <label class="row"><span>Keep my music playing<small>The silent switch will then mute the timer</small></span><input data-setting="mix" type="checkbox" role="switch"></label>
     <div class="go">
       <p id="total" aria-live="polite"></p>
       <p id="error" role="alert" hidden></p>
@@ -55,6 +55,67 @@
     </div>
   </form>
 </main>
+
+<main id="cook" hidden>
+  <h1>Cooking</h1>
+  <p id="soundoff" hidden><button type="button" data-act="sound">Turn the sound on</button> Your timers are running, but this page needs a tap before it can ring.</p>
+  <section id="board" aria-label="Running now"></section>
+  <p id="said" class="sr" aria-live="assertive"></p>
+
+  <section aria-labelledby="h-quick">
+    <h2 id="h-quick">New timer</h2>
+    <form id="quick">
+      <label class="text">Name, if you want one<input id="q-name" maxlength="40" autocomplete="off"></label>
+      <div class="chips" id="chips"></div>
+      <div class="exact">
+        <label>Min<input id="q-min" type="number" inputmode="numeric" min="0" max="1439" placeholder="0"></label>
+        <label>Sec<input id="q-sec" type="number" inputmode="numeric" min="0" max="59" placeholder="0"></label>
+        <button type="submit" class="solid">Start timer</button>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="h-rec">
+    <h2 id="h-rec">Recipes</h2>
+    <div id="recipes"></div>
+    <div class="pair">
+      <button type="button" class="solid" data-act="new">New recipe</button>
+      <button type="button" class="solid" data-act="together" id="b-together">Finish together</button>
+    </div>
+  </section>
+
+  <section>
+    <label class="row"><span>Say the name when a timer ends</span><input data-setting="speak" type="checkbox" role="switch"></label>
+    <label class="row"><span>Keep my music playing<small>The silent switch will then mute the timer</small></span><input data-setting="mix" type="checkbox" role="switch"></label>
+    <p class="note">Keep this page open while you cook. A web app cannot ring while the iPhone is locked or you are in another app. The time keeps counting, and anything you missed rings when you come back.</p>
+  </section>
+</main>
+
+<dialog id="editor" aria-labelledby="e-title">
+  <form id="e-form">
+    <h2 id="e-title">New recipe</h2>
+    <label class="text">Recipe name<input id="e-name" maxlength="60" autocomplete="off" required></label>
+    <ol id="e-steps"></ol>
+    <button type="button" class="quiet" id="e-add">Add a step</button>
+    <div class="foot">
+      <button type="button" class="quiet" id="e-delete">Delete</button>
+      <button type="button" class="quiet" id="e-cancel">Cancel</button>
+      <button type="submit" class="solid">Save recipe</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="plan" aria-labelledby="p-title">
+  <form id="p-form">
+    <h2 id="p-title">Finish together</h2>
+    <p>Choose the dishes. The longest starts now and the app rings when each of the others should start. Timed steps are added up one after another, so allow extra for preparation.</p>
+    <div id="p-list"></div>
+    <div class="foot">
+      <button type="button" class="quiet" id="p-cancel">Cancel</button>
+      <button type="submit" class="solid" id="p-go">Start cooking</button>
+    </div>
+  </form>
+</dialog>
 
 <main id="run" hidden>
   <header><p id="phase" aria-live="assertive"></p><p id="round"></p></header>
@@ -67,6 +128,12 @@
     <button id="skip" type="button">Skip</button>
   </div>
 </main>
+
+<div id="ringing" hidden><span id="r-text"></span><button type="button" id="r-ok">OK</button></div>
+<nav id="tabs" aria-label="Timers">
+  <button type="button" data-tab="setup">Stretching</button>
+  <button type="button" data-tab="cook">Cooking</button>
+</nav>
 
 <script type="module" src="app.js"></script>
 </body>

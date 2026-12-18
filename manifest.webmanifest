@@ -1,6 +1,6 @@
 {
-  "name": "Stretch timer", "short_name": "Stretch",
-  "description": "Ticks every second while you stretch, beeps when it is time to change.",
+  "name": "Timer", "short_name": "Timer",
+  "description": "Interval timer for stretching and step-by-step timers for cooking.",
   "start_url": "./", "scope": "./", "display": "standalone",
   "background_color": "#dfe6f3", "theme_color": "#dfe6f3",
   "icons": [
