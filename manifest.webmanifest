@@ -1,6 +1,6 @@
 {
   "name": "Timer", "short_name": "Timer",
-  "description": "Interval timer for stretching and step-by-step timers for cooking.",
+  "description": "Timers and clocks for exercise, cooking, coffee, focus, breathing, travel, games and the night sky.",
   "start_url": "./", "scope": "./", "display": "standalone",
   "background_color": "#dfe6f3", "theme_color": "#dfe6f3",
   "icons": [

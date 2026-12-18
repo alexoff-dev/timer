@@ -46,10 +46,35 @@ export class Player {
     this.queued.push(o);
     o.onended = () => { this.queued = this.queued.filter((x) => x !== o); };
   }
+  // A struck sound that fades away.
+  bell(at, freq, len, gain) {
+    const { ctx } = this, o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(gain, at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    o.connect(g).connect(this.out);
+    o.start(at); o.stop(at + len);
+    this.queued.push(o);
+    o.onended = () => { this.queued = this.queued.filter((x) => x !== o); };
+  }
   silence() {
     for (const o of this.queued) { o.onended = null; try { o.stop(); } catch {} o.disconnect(); }
     this.queued = [];
   }
+}
+
+// iPhone allows speech only after it was first used in a tap.
+let primed = false;
+export function primeSpeech() {
+  if (primed || !window.speechSynthesis) return;
+  primed = true; speechSynthesis.speak(new SpeechSynthesisUtterance(' '));
+}
+export function say(text) {
+  if (!settings.read('timer.speak', true) || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = /[а-я]/i.test(text) ? 'bg-BG' : 'en-GB';
+  speechSynthesis.speak(u);
 }
 
 // The screen stays on while anything is holding it.

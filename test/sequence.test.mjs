@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { soundAt, phaseAt, total } from '../sequence.js';
+const run = (q, n) => Array.from({ length: n }, (_, k) => ({ tick: 't', go: 'G', rest: 'R', done: 'D' })[soundAt(k, q)] ?? '.').join('');
+const lead = [{ title: 'Ready', sec: 2, tick: true }], work = { title: 'W', sec: 4, cue: 'go', tick: true }, rest = { title: 'R', sec: 3, cue: 'rest' };
+const q = { lead, body: [work, rest], times: 2, trimLast: true };
+assert.equal(total(q), 13);
+assert.equal(run(q, 15), 'ttGtttR..GtttD.');
+assert.equal(run({ ...q, lead: [], times: 0 }, 15), 'GtttR..GtttR..G');
+assert.equal(run({ lead: [], body: [{ sec: 6, cue: 'go', tick: 3 }], times: 2 }, 13), 'G..tttG..tttD');
+assert.equal(phaseAt(5.99, q).title, 'W'); assert.equal(phaseAt(6, q).title, 'R'); assert.equal(phaseAt(9, q).lap, 2);
+assert.equal(phaseAt(13, q).done, true);
+console.log('sequence ok');

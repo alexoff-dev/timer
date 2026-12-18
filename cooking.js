@@ -1,9 +1,7 @@
 import { makeTimer, remaining, isRinging, pauseTimer, resumeTimer, addTime, recipeSeconds, planTogether, clock, words } from './kitchen.js';
-import { Player, keepAwake, settings } from './sound.js';
+import { Player, keepAwake, settings, say, primeSpeech } from './sound.js';
+import { $, esc, uid, sure, movable, moveButtons } from './ui.js';
 
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 const examples = [
   { id: 'pasta', name: 'Spaghetti with tomato sauce', steps: [
@@ -49,15 +47,9 @@ function queue(fresh) {
   }
   queuedTo = to;
 }
-function say(text) {
-  if (!settings.read('timer.speak', true) || !window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = /[а-я]/i.test(text) ? 'bg-BG' : 'en-GB';
-  speechSynthesis.speak(u);
-}
 async function wakeSound() {
   if (player.on) return;
-  if (window.speechSynthesis && !speechSynthesis.speaking) speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); // iPhone allows speech only after a tap
+  primeSpeech();
   if (!(await player.wake())) player.drop();
   queue(true); status();
 }
@@ -160,14 +152,6 @@ function beginCook(r, wait = 0) {
   cooks.push(c);
   if (wait) timers.push(makeTimer(uid(), r.name, wait, Date.now(), { cook: c.id, wait: true, color: c.color }));
 }
-// Ending something that still runs takes a second tap.
-function sure(el) {
-  if (el.dataset.sure) return true;
-  const was = el.textContent;
-  el.dataset.sure = 1; el.textContent = 'Tap again';
-  setTimeout(() => { if (el.isConnected) { delete el.dataset.sure; el.textContent = was; } }, 3000);
-  return false;
-}
 const finishTimer = (t) => {
   const c = cooks.find((x) => x.id === t.cook);
   if (c && !t.wait) c.done = [...(c.done || []), t.step];
@@ -228,8 +212,8 @@ function stepRow(s = { text: '', sec: 0 }) {
   const li = document.createElement('li');
   li.innerHTML = `<label class="text">What to do<input class="s-text" maxlength="160" autocomplete="off" required></label>
     <div class="exact"><label>Min<input class="s-min" type="number" inputmode="numeric" min="0" max="1439" placeholder="0"></label>
-    <label>Sec<input class="s-sec" type="number" inputmode="numeric" min="0" max="59" placeholder="0"></label>
-    <button type="button" class="quiet" data-e="up">Move up</button><button type="button" class="quiet" data-e="del">Remove</button></div>`;
+    <label>Sec<input class="s-sec" type="number" inputmode="numeric" min="0" max="59" placeholder="0"></label></div>
+    ${moveButtons}`;
   li.querySelector('.s-text').value = s.text;
   if (s.sec >= 60) li.querySelector('.s-min').value = Math.floor(s.sec / 60);
   if (s.sec % 60) li.querySelector('.s-sec').value = s.sec % 60;
@@ -244,11 +228,7 @@ function openEditor(r) {
   $('editor').showModal(); $('editor').scrollTop = 0;
 }
 $('e-add').addEventListener('click', () => { const li = stepRow(); $('e-steps').append(li); li.querySelector('input').focus(); });
-$('e-steps').addEventListener('click', (e) => {
-  const li = e.target.closest('li'), what = e.target.dataset.e;
-  if (what === 'up') li.previousElementSibling?.before(li);
-  if (what === 'del' && $('e-steps').children.length > 1) li.remove();
-});
+movable($('e-steps'));
 $('e-cancel').addEventListener('click', () => $('editor').close());
 $('e-delete').addEventListener('click', () => {
   if (!sure($('e-delete'))) return;
@@ -292,7 +272,11 @@ $('p-form').addEventListener('submit', (e) => {
 /* ---------- Clockwork ---------- */
 setInterval(tick, 250);
 setInterval(() => queue(false), 20e3);
-addEventListener('tabchange', tick);
+addEventListener('toolchange', tick);
+export function cookingNow() {
+  const n = timers.length, d = cooks.length;
+  return [d && `${d} ${d === 1 ? 'dish' : 'dishes'}`, n && `${n} ${n === 1 ? 'timer' : 'timers'}`].filter(Boolean).join(', ');
+}
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   tick();

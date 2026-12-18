@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Timer</title>
-<meta name="description" content="Interval timer for stretching and step-by-step timers for cooking.">
+<meta name="description" content="Timers and clocks for exercise, cooking, coffee, focus, breathing, travel, games and the night sky.">
 <meta name="theme-color" content="#dfe6f3">
 <meta name="apple-mobile-web-app-title" content="Timer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,50 +13,39 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-view="setup">
+<body>
 
-<main id="setup">
+<main id="home" data-tool="home">
+  <h1>Timer<time id="h-time"></time></h1>
+  <div id="resume" hidden></div>
+  <nav class="menu" aria-label="Timers and clocks">
+    <div class="g-blue"><a href="#stretching">Stretching<small data-status="stretching"></small></a><a href="#workout">Workout<small data-status="workout"></small></a></div>
+    <div class="g-yellow"><a href="#cooking">Cooking<small data-status="cooking"></small></a><a href="#coffee">Coffee<small data-status="coffee"></small></a></div>
+    <div class="g-green"><a href="#focus">Focus<small data-status="focus"></small></a><a href="#breathing">Breathing<small data-status="breathing"></small></a></div>
+    <div class="g-white"><a href="#stopwatch">Stopwatch<small data-status="stopwatch"></small></a><a href="#dates">Countdown<small data-status="dates"></small></a><a href="#world">World clock<small data-status="world"></small></a><a href="#bedside">Bedside clock<small data-status="bedside"></small></a></div>
+    <div class="g-orange"><a href="#children">Children’s timer<small data-status="children"></small></a><a href="#chess">Chess and games<small data-status="chess"></small></a></div>
+    <div class="g-navy"><a href="#astro">Astro frames<small data-status="astro"></small></a></div>
+  </nav>
+  <label class="row"><span>Say names aloud</span><input data-setting="speak" type="checkbox" role="switch"></label>
+  <label class="row"><span>Keep my music playing<small>The silent switch will then mute the timer</small></span><input data-setting="mix" type="checkbox" role="switch"></label>
+</main>
+
+<main id="setup" data-tool="stretching" data-g="blue" hidden>
   <h1>Stretching</h1>
   <form id="form">
-    <div class="times">
-      <div class="field stretch">
-        <label for="work">Stretch, seconds</label>
-        <div class="stepper">
-          <button type="button" data-step="work" data-by="-5" aria-label="5 seconds less stretch">−</button>
-          <input id="work" type="number" inputmode="numeric" min="3" max="3600" required>
-          <button type="button" data-step="work" data-by="5" aria-label="5 seconds more stretch">+</button>
-        </div>
-      </div>
-      <div class="field break">
-        <label for="rest">Break, seconds</label>
-        <div class="stepper">
-          <button type="button" data-step="rest" data-by="-5" aria-label="5 seconds less break">−</button>
-          <input id="rest" type="number" inputmode="numeric" min="3" max="3600" required>
-          <button type="button" data-step="rest" data-by="5" aria-label="5 seconds more break">+</button>
-        </div>
-      </div>
-    </div>
-    <div class="row">
-      <label for="rounds">Rounds</label>
-      <div class="stepper small">
-        <button type="button" data-step="rounds" data-by="-1" aria-label="One round less">−</button>
-        <input id="rounds" type="number" inputmode="numeric" min="1" max="99" required>
-        <button type="button" data-step="rounds" data-by="1" aria-label="One round more">+</button>
-      </div>
-    </div>
+    <div id="s-fields"></div>
     <label class="row"><span>Repeat until I stop it</span><input id="endless" type="checkbox" role="switch"></label>
     <label class="row"><span>Get ready for 5 seconds first</span><input id="ready" type="checkbox" role="switch"></label>
     <label class="row"><span>Tick during breaks too</span><input id="restTick" type="checkbox" role="switch"></label>
     <label class="row"><span>Keep my music playing<small>The silent switch will then mute the timer</small></span><input data-setting="mix" type="checkbox" role="switch"></label>
     <div class="go">
       <p id="total" aria-live="polite"></p>
-      <p id="error" role="alert" hidden></p>
-      <button id="start" type="submit">Start</button>
+      <button id="start" class="start" type="submit">Start</button>
     </div>
   </form>
 </main>
 
-<main id="cook" hidden>
+<main id="cook" data-tool="cooking" data-g="yellow" hidden>
   <h1>Cooking</h1>
   <p id="soundoff" hidden><button type="button" data-act="sound">Turn the sound on</button> Your timers are running, but this page needs a tap before it can ring.</p>
   <section id="board" aria-label="Running now"></section>
@@ -95,12 +84,12 @@
   <form id="e-form">
     <h2 id="e-title">New recipe</h2>
     <label class="text">Recipe name<input id="e-name" maxlength="60" autocomplete="off" required></label>
-    <ol id="e-steps"></ol>
+    <ol id="e-steps" class="rows"></ol>
     <button type="button" class="quiet" id="e-add">Add a step</button>
     <div class="foot">
       <button type="button" class="quiet" id="e-delete">Delete</button>
       <button type="button" class="quiet" id="e-cancel">Cancel</button>
-      <button type="submit" class="solid">Save recipe</button>
+      <button type="submit" class="solid">Save</button>
     </div>
   </form>
 </dialog>
@@ -117,10 +106,86 @@
   </form>
 </dialog>
 
-<main id="run" hidden>
-  <header><p id="phase" aria-live="assertive"></p><p id="round"></p></header>
-  <div id="count" role="timer" aria-live="off"></div>
-  <div class="band" aria-hidden="true"><i id="bar"></i></div>
+<main data-tool="workout" data-g="blue" hidden>
+  <h1>Workout</h1>
+  <p class="intro">The app says each exercise aloud. It ticks through the last three seconds.</p>
+  <div id="workouts" class="list"></div>
+  <button type="button" class="solid wide" id="w-new">New workout</button>
+</main>
+
+<main data-tool="coffee" data-g="yellow" hidden>
+  <h1>Coffee</h1>
+  <p class="intro">Change the coffee dose and every pour changes with it.</p>
+  <div id="brews" class="list"></div>
+  <button type="button" class="solid wide" id="b-new">New brew</button>
+</main>
+
+<main data-tool="focus" data-g="green" hidden><h1>Focus</h1><form id="focus-form"></form></main>
+<main data-tool="breathing" data-g="green" hidden><h1>Breathing</h1><form id="breath-form"></form></main>
+<main data-tool="astro" data-g="navy" id="astro" hidden><h1>Astro frames</h1><form id="astro-form"></form></main>
+<main data-tool="children" data-g="orange" hidden><h1>Children’s timer</h1><form id="kids-form"></form></main>
+<main data-tool="chess" data-g="orange" hidden><h1>Chess and games</h1><form id="chess-form"></form></main>
+
+<main data-tool="stopwatch" data-g="white" id="stopwatch" hidden>
+  <h1>Stopwatch</h1>
+  <p id="sw-time" role="timer"></p>
+  <div class="pair"><button type="button" id="sw-lap">Lap</button><button type="button" class="solid" id="sw-go">Start</button></div>
+  <ol id="sw-laps"></ol>
+</main>
+
+<main data-tool="dates" data-g="white" id="dates" hidden>
+  <h1>Countdown</h1>
+  <div id="d-list" class="board"></div>
+  <form id="d-form">
+    <h2>New countdown</h2>
+    <label class="text">What are you waiting for?<input id="d-name" maxlength="60" autocomplete="off" required></label>
+    <div class="exact two"><label>Date<input id="d-day" type="date" required></label><label>Time<input id="d-time" type="time"></label></div>
+    <button type="submit" class="solid wide">Add countdown</button>
+  </form>
+</main>
+
+<main data-tool="world" data-g="white" id="world" hidden>
+  <h1>World clock</h1>
+  <div id="z-list"></div>
+  <select id="z-add" aria-label="Add a city"></select>
+</main>
+
+<main data-tool="bedside" data-g="white" hidden>
+  <h1>Bedside clock</h1>
+  <p class="intro">Large dim red digits on black, for the night or beside the telescope. The screen stays on, so plug the phone in. It has no alarm: use the iPhone’s own Clock app for that.</p>
+  <button type="button" class="solid wide" id="n-open">Show the clock</button>
+</main>
+
+<dialog id="lister" aria-labelledby="l-title">
+  <form id="l-form">
+    <h2 id="l-title"></h2>
+    <label class="text">Name<input id="l-name" maxlength="60" autocomplete="off" required></label>
+    <div class="exact two" id="l-head"></div>
+    <ol id="l-rows" class="rows"></ol>
+    <button type="button" class="quiet" id="l-add">Add a step</button>
+    <div class="foot">
+      <button type="button" class="quiet" id="l-delete">Delete</button>
+      <button type="button" class="quiet" id="l-cancel">Cancel</button>
+      <button type="submit" class="solid">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<main id="night" data-full="night" hidden>
+  <div id="n-box"><p id="n-time" role="timer"></p><p id="n-date"></p></div>
+  <div class="controls"><button type="button" id="n-close">Close</button><button type="button" id="n-dim">Brightness</button></div>
+</main>
+
+<main id="chess" data-full="chess" hidden>
+  <button type="button" id="side-1" class="side"><b></b><span></span></button>
+  <div class="controls"><button type="button" id="c-close">Close</button><button type="button" id="c-pause">Pause</button><button type="button" id="c-reset">Reset</button></div>
+  <button type="button" id="side-0" class="side"><b></b><span></span></button>
+</main>
+
+<main id="run" data-full="run" hidden>
+  <header><p id="phase" aria-live="assertive"></p><p id="round"></p><p id="note"></p></header>
+  <div class="stage"><div id="disc" aria-hidden="true"></div><div id="count" role="timer" aria-live="off"></div></div>
+  <svg id="string" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path/><path id="bar"/></svg>
   <p id="next"></p>
   <div class="controls">
     <button id="stop" type="button">Stop</button>
@@ -130,10 +195,9 @@
 </main>
 
 <div id="ringing" hidden><span id="r-text"></span><button type="button" id="r-ok">OK</button></div>
-<nav id="tabs" aria-label="Timers">
-  <button type="button" data-tab="setup">Stretching</button>
-  <button type="button" data-tab="cook">Cooking</button>
-</nav>
+<div id="notice" role="alert" hidden><span id="notice-text"></span><button type="button" id="notice-ok">OK</button></div>
+<div id="flood" aria-hidden="true"></div>
+<nav id="tabs" hidden><a href="#">All timers</a></nav>
 
 <script type="module" src="app.js"></script>
 </body>

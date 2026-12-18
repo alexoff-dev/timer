@@ -1,22 +1,26 @@
 # Timer
 
-Timers for everyday use, as a web app for iPhone, tablet and computer.
+Timers and clocks for everyday use, as a web app for iPhone, tablet and computer.
 
 **Open it:** https://alexoff-dev.github.io/timer/
 
-## Stretching
+| Tool | What it does |
+| --- | --- |
+| Stretching | Ticks every second, two low beeps for a break, one high beep for the next round. Times change in steps of 1 or 5 seconds |
+| Workout | Named exercises said aloud. Tabata, HIIT, EMOM and circuits included, all editable |
+| Cooking | Any number of timers, recipes with steps, several recipes at once, dishes that finish together |
+| Coffee | V60, 4:6, AeroPress, French press and espresso with scale targets that follow the dose |
+| Focus | Work blocks with short and long breaks |
+| Breathing | Breathing patterns with soft tones, or a quiet bell |
+| Stopwatch | Laps, fastest and slowest; keeps counting while the phone is locked |
+| Countdown | Days and hours to any date |
+| World clock | Any city, with the difference from local time |
+| Bedside clock | Dim red digits on black |
+| Children's timer | A coloured disc that shrinks |
+| Chess and games | Two-player clock, with added seconds or new time for every turn |
+| Astro frames | Counts exposures, shows total light and the finish time, on a dark red screen |
 
-Ticks every second while you stretch. Two low beeps start the break, one high beep starts the next round. Stretch time, break time and rounds are adjustable.
-
-## Cooking
-
-- Any number of named timers at once, each with pause, +1 min and its own ring
-- Recipes with steps. Going to the next step does not stop a running timer, so the water can boil while you make the sauce
-- Several recipes at the same time, each in its own colour
-- Finish together: the longest dish starts first and the app rings when each of the others should start
-- A finished timer rings until you answer it and shows how long ago it ended
-
-Recipes and settings are stored on the device where you enter them.
+Each tool has its own address, for example https://alexoff-dev.github.io/timer/#cooking. What you enter is stored on the device where you enter it.
 
 ## On iPhone
 
@@ -30,14 +34,18 @@ No frameworks and no build step.
 
 | File | What it does |
 | --- | --- |
-| `app.js` | Tabs and shared settings |
-| `sound.js` | Sound, silent switch, keeping the screen on |
-| `timeline.js`, `intervals.js` | Stretching: rules, then screen |
+| `app.js` | Home screen, moving between tools, shared settings |
+| `ui.js`, `sound.js` | Shared form parts; sound, speech and keeping the screen on |
+| `sequence.js`, `runner.js` | Runs any sequence of phases on the full screen: rules, then screen |
+| `intervals.js`, `plans.js`, `sessions.js` | Tools built on that: stretching; workout and coffee; focus, breathing, astro and children |
 | `kitchen.js`, `cooking.js` | Cooking: rules, then screen |
+| `clocks.js`, `chess.js` | Clocks and the chess clock |
 | `sw.js` | Works offline |
 
-Sounds are queued ahead of time on the Web Audio clock, so they do not drift. Cooking timers store the time they end, so they stay right after a reload.
+Sounds are queued ahead of time on the Web Audio clock, so they do not drift.
 
-Tests: `node test/timeline.test.mjs && node test/kitchen.test.mjs`
+Tests: `node test/sequence.test.mjs && node test/kitchen.test.mjs`
+
+Coffee starting points: James Hoffmann's one-cup V60, AeroPress and French press, and Tetsu Kasuya's 4:6 method.
 
 The typeface is Anybody, under the SIL Open Font License (`fonts/OFL.txt`).
