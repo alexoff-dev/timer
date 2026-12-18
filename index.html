@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stretch timer</title>
+<meta name="description" content="Ticks every second while you stretch, beeps when it is time to change.">
+<meta name="theme-color" content="#dfe6f3">
+<meta name="apple-mobile-web-app-title" content="Stretch">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="setup">
+
+<main id="setup">
+  <h1>Stretch timer</h1>
+  <form id="form">
+    <div class="times">
+      <div class="field stretch">
+        <label for="work">Stretch, seconds</label>
+        <div class="stepper">
+          <button type="button" data-step="work" data-by="-5" aria-label="5 seconds less stretch">−</button>
+          <input id="work" type="number" inputmode="numeric" min="3" max="3600" required>
+          <button type="button" data-step="work" data-by="5" aria-label="5 seconds more stretch">+</button>
+        </div>
+      </div>
+      <div class="field break">
+        <label for="rest">Break, seconds</label>
+        <div class="stepper">
+          <button type="button" data-step="rest" data-by="-5" aria-label="5 seconds less break">−</button>
+          <input id="rest" type="number" inputmode="numeric" min="3" max="3600" required>
+          <button type="button" data-step="rest" data-by="5" aria-label="5 seconds more break">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <label for="rounds">Rounds</label>
+      <div class="stepper small">
+        <button type="button" data-step="rounds" data-by="-1" aria-label="One round less">−</button>
+        <input id="rounds" type="number" inputmode="numeric" min="1" max="99" required>
+        <button type="button" data-step="rounds" data-by="1" aria-label="One round more">+</button>
+      </div>
+    </div>
+    <label class="row"><span>Repeat until I stop it</span><input id="endless" type="checkbox" role="switch"></label>
+    <label class="row"><span>Get ready for 5 seconds first</span><input id="ready" type="checkbox" role="switch"></label>
+    <label class="row"><span>Tick during breaks too</span><input id="restTick" type="checkbox" role="switch"></label>
+    <label class="row"><span>Keep my music playing<small>The silent switch will then mute the timer</small></span><input id="mix" type="checkbox" role="switch"></label>
+    <div class="go">
+      <p id="total" aria-live="polite"></p>
+      <p id="error" role="alert" hidden></p>
+      <button id="start" type="submit">Start</button>
+    </div>
+  </form>
+</main>
+
+<main id="run" hidden>
+  <header><p id="phase" aria-live="assertive"></p><p id="round"></p></header>
+  <div id="count" role="timer" aria-live="off"></div>
+  <div class="band" aria-hidden="true"><i id="bar"></i></div>
+  <p id="next"></p>
+  <div class="controls">
+    <button id="stop" type="button">Stop</button>
+    <button id="pause" type="button">Pause</button>
+    <button id="skip" type="button">Skip</button>
+  </div>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
