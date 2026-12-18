@@ -36,7 +36,7 @@ $('l-form').addEventListener('submit', (e) => {
   });
   const bad = steps.findIndex((s) => !s.sec);
   if (bad >= 0) return $('l-rows').children[bad].querySelector('.s-min').focus();
-  const item = { id: editing?.id || uid(), name: $('l-name').value.trim(), steps };
+  const item = { id: editing?.id || uid(), name: $('l-name').value.trim(), steps, edited: Date.now() };
   for (const h of kind.head) item[h.key] = Math.max(h.min, +$('l-head').querySelector(`.h-${h.key}`).value || 0);
   kind.save(editing ? kind.all().map((x) => (x === editing ? item : x)) : [...kind.all(), item]);
   $('lister').close();
@@ -59,11 +59,12 @@ function makeKind(o, starters) {
   });
   $(o.add).addEventListener('click', () => openEditor(o));
   o.render();
+  return o;
 }
 
 /* ---------- Workout ---------- */
 const moves = (n, sec) => n.map((text) => ({ text, sec }));
-makeKind({
+export const workouts = makeKind({
   key: 'timer.workouts', box: 'workouts', add: 'w-new', one: 'workout', rowLabel: 'Exercise',
   head: [{ key: 'rounds', label: 'Rounds', min: 1, max: 99, start: 3 }, { key: 'rest', label: 'Rest, sec', min: 0, max: 600, start: 15 }],
   about: (w) => `${w.rounds} ${w.rounds === 1 ? 'round' : 'rounds'}${w.steps.length > 1 ? ` of ${w.steps.length} exercises` : ''}, ${clock((total(workout(w)) - 10) * 1000)}`,
@@ -87,7 +88,7 @@ function workout(w) {
 /* ---------- Coffee ----------
    base is the dose the recipe was written for; dose is what is being brewed now. */
 const grams = (c, g) => Math.round((g * (c.dose ?? c.base)) / c.base);
-makeKind({
+export const brews = makeKind({
   key: 'timer.brews', box: 'brews', add: 'b-new', one: 'brew', rowLabel: 'What to do', grams: true,
   head: [{ key: 'base', label: 'Coffee, g', min: 1, max: 120, start: 15 }],
   about: (c) => `${c.dose ?? c.base} g coffee, ${grams(c, Math.max(...c.steps.map((s) => s.g || 0)))} g on the scale, ${clock(c.steps.reduce((n, s) => n + s.sec, 0) * 1000)}`,

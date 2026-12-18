@@ -92,4 +92,6 @@ $('n-dim').addEventListener('click', () => { dim = (dim + 1) % 3; nightDim(); })
 setInterval(() => { if (!$('dates').hidden) datesTick(); if (!$('world').hidden) zonesTick(); nightTick(); }, 500);
 addEventListener('toolchange', () => { swDraw(); datesTick(); zonesTick(); });
 swShow(); datesShow(); zonesShow(); if (sw.start) keepAwake('stopwatch', true);
+export const dateList = () => dates;
+export const zoneList = () => zones;
 export const stopwatchRuns = () => !!sw.start;

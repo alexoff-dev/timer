@@ -310,3 +310,14 @@ body:not([data-view=run]) #flood { display: none; }
 [data-phase=done] [data-look] #count[data-len] { --fit: 42vw; }
 .chips button { border-radius: 1.5rem; font-weight: 650; }
 .fine button { font-weight: 700; } .stepper button { font-size: 2rem; }
+
+/* Move lists */
+.plainlink { color: inherit; font-weight: 650; text-underline-offset: .2em; }
+.pair button:not(.solid) { background: #101c5224; }
+[data-tool=transfer] .pair { margin-top: 0; } [data-tool=transfer] .pair button { min-height: 3.5rem; border-radius: 1.75rem; }
+.pick { display: block; position: relative; margin-bottom: 1rem; }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pick span { display: block; text-align: center; line-height: 3.5rem; border-radius: 1.75rem; background: var(--navy); color: var(--white); font-weight: 650; }
+.pick input:focus-visible + span { outline: 3px solid currentColor; outline-color: var(--navy); outline-offset: 3px; }
+textarea { display: block; width: 100%; margin-top: .25rem; padding: .75rem; border: 2px solid #101c5259; border-radius: .75rem; background: var(--white); color: var(--navy); font: inherit; resize: vertical; overflow-wrap: anywhere; }
+#t-found { margin-top: 1rem; padding: .9rem 1.1rem; border-radius: 1rem; background: var(--white); font-weight: 650; }

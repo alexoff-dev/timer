@@ -5,6 +5,7 @@ import './intervals.js';
 import './plans.js';
 import './sessions.js';
 import './chess.js';
+import './transfer.js';
 import { stopwatchRuns } from './clocks.js';
 import { cookingNow } from './cooking.js';
 
@@ -30,7 +31,7 @@ async function open() {
   const name = location.hash.slice(1), tool = tools.find((t) => t.dataset.tool === name) || tools[0];
   if (tool === current) return;
   if (!current || calm() || document.body.dataset.view || !document.startViewTransition) return display(tool);
-  const inner = tool === tools[0] ? current : tool, row = document.querySelector(`.menu [href="#${inner.dataset.tool}"]`), head = inner.querySelector('h1');
+  const inner = tool === tools[0] ? current : tool, row = document.querySelector(`#home [href="#${inner.dataset.tool}"]`), head = inner.querySelector('h1');
   const [from, to] = tool === tools[0] ? [head, row] : [row, head];
   from.style.viewTransitionName = 'tool';
   const move = document.startViewTransition(() => { from.style.viewTransitionName = ''; display(tool); to.style.viewTransitionName = 'tool'; });

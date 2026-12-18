@@ -241,7 +241,7 @@ $('e-form').addEventListener('submit', (e) => {
     text: li.querySelector('.s-text').value.trim(),
     sec: (+li.querySelector('.s-min').value || 0) * 60 + (+li.querySelector('.s-sec').value || 0),
   }));
-  const r = { id: editing?.id || uid(), name: $('e-name').value.trim(), steps };
+  const r = { id: editing?.id || uid(), name: $('e-name').value.trim(), steps, edited: Date.now() };
   recipes = editing ? recipes.map((x) => (x === editing ? r : x)) : [...recipes, r];
   settings.write('timer.recipes', recipes); $('editor').close(); render();
 });
@@ -273,6 +273,7 @@ $('p-form').addEventListener('submit', (e) => {
 setInterval(tick, 250);
 setInterval(() => queue(false), 20e3);
 addEventListener('toolchange', tick);
+export const recipeList = () => recipes;
 export function cookingNow() {
   const n = timers.length, d = cooks.length;
   return [d && `${d} ${d === 1 ? 'dish' : 'dishes'}`, n && `${n} ${n === 1 ? 'timer' : 'timers'}`].filter(Boolean).join(', ');

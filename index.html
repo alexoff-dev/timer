@@ -26,6 +26,7 @@
     <div class="g-orange"><a href="#children">Children’s timer<small data-status="children"></small></a><a href="#chess">Chess and games<small data-status="chess"></small></a></div>
     <div class="g-navy"><a href="#astro">Astro frames<small data-status="astro"></small></a></div>
   </nav>
+  <a class="row plainlink" href="#transfer">Move my lists to another device</a>
   <label class="row"><span>Say names aloud</span><input data-setting="speak" type="checkbox" role="switch"></label>
   <label class="row"><span>Keep my music playing<small>The silent switch will then mute the timer</small></span><input data-setting="mix" type="checkbox" role="switch"></label>
 </main>
@@ -148,6 +149,20 @@
   <h1>World clock</h1>
   <div id="z-list"></div>
   <select id="z-add" aria-label="Add a city"></select>
+</main>
+
+<main data-tool="transfer" data-g="white" hidden>
+  <h1>Move lists</h1>
+  <p class="intro">Recipes, workouts, brews, countdowns and cities are stored on each device separately. Send them from one and add them on the other. Nothing is uploaded to the internet by this app.</p>
+  <h2>From this device</h2>
+  <div class="pair"><button type="button" class="solid" id="t-share">Send a file</button><button type="button" id="t-copy">Copy as a code</button></div>
+  <p id="t-sent" class="note" role="status" hidden></p>
+  <h2>To this device</h2>
+  <label class="pick"><input type="file" id="t-file" accept=".txt,.json,text/plain,application/json"><span>Choose the file</span></label>
+  <label class="text">Or paste the code<textarea id="t-code" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="TIMER1:"></textarea></label>
+  <p id="t-found" role="status" hidden></p>
+  <button type="button" class="solid wide" id="t-add" hidden>Add to this device</button>
+  <p class="note">Nothing here is deleted. If the same recipe was changed on both devices, the latest change is kept.</p>
 </main>
 
 <main data-tool="bedside" data-g="white" hidden>

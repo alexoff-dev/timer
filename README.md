@@ -20,7 +20,7 @@ Timers and clocks for everyday use, as a web app for iPhone, tablet and computer
 | Chess and games | Two-player clock, with added seconds or new time for every turn |
 | Astro frames | Counts exposures, shows total light and the finish time, on a dark red screen |
 
-Each tool has its own address, for example https://alexoff-dev.github.io/timer/#cooking. What you enter is stored on the device where you enter it.
+Each tool has its own address, for example https://alexoff-dev.github.io/timer/#cooking. What you enter is stored on the device where you enter it. **Move my lists to another device** on the home screen sends recipes, workouts, brews, countdowns and cities as a file or a code.
 
 ## On iPhone
 
@@ -40,11 +40,12 @@ No frameworks and no build step.
 | `intervals.js`, `plans.js`, `sessions.js` | Tools built on that: stretching; workout and coffee; focus, breathing, astro and children |
 | `kitchen.js`, `cooking.js` | Cooking: rules, then screen |
 | `clocks.js`, `chess.js` | Clocks and the chess clock |
+| `merge.js`, `transfer.js` | Moving lists between devices: rules, then screen |
 | `sw.js` | Works offline |
 
 Sounds are queued ahead of time on the Web Audio clock, so they do not drift.
 
-Tests: `node test/sequence.test.mjs && node test/kitchen.test.mjs`
+Tests: `node test/sequence.test.mjs && node test/kitchen.test.mjs && node test/merge.test.mjs`
 
 Coffee starting points: James Hoffmann's one-cup V60, AeroPress and French press, and Tetsu Kasuya's 4:6 method.
 
