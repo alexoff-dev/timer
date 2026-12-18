@@ -7,7 +7,7 @@ Timers and clocks for everyday use, as a web app for iPhone, tablet and computer
 | Tool | What it does |
 | --- | --- |
 | Stretching | Ticks every second, two low beeps for a break, one high beep for the next round. Times change in steps of 1 or 5 seconds |
-| Workout | Named exercises said aloud. Tabata, HIIT, EMOM and circuits included, all editable |
+| Workout | Named exercises, said aloud if you turn that on. Tabata, HIIT, EMOM and circuits included, all editable |
 | Cooking | Any number of timers, recipes with steps, several recipes at once, dishes that finish together |
 | Coffee | V60, 4:6, AeroPress, French press and espresso with scale targets that follow the dose |
 | Focus | Work blocks with short and long breaks |
@@ -27,6 +27,8 @@ Each tool has its own address, for example https://alexoff-dev.github.io/timer/#
 
 Open the link in Safari, then Share, then Add to Home Screen. Keep the app open while a timer runs: a web app cannot ring while the iPhone is locked or another app is in front. The app stops the screen from locking by itself (iOS 18.4 or newer for the Home Screen version).
 
+On an iPhone, speech interrupts other sound for a moment, so "Say names aloud" is off there until you turn it on.
+
 If an iPhone on iOS 26 plays no sound from the Home Screen icon, open the link in Safari instead. Some iOS 26 versions have a known bug with sound in Home Screen web apps.
 
 ## Code
@@ -44,7 +46,7 @@ No frameworks and no build step.
 | `merge.js`, `transfer.js` | Moving lists between devices: rules, then screen |
 | `sw.js` | Works offline |
 
-Sounds are queued ahead of time on the Web Audio clock, so they do not drift.
+Sounds are queued ahead of time on the Web Audio clock, so they do not drift. Real time drives every timer, so losing the sound never stops it.
 
 Tests: `node test/sequence.test.mjs && node test/kitchen.test.mjs && node test/merge.test.mjs`
 

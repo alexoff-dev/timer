@@ -4,11 +4,11 @@ import { $, setText as set, notice, full, tint, timeOfDay, calm } from './ui.js'
 import { clock, words } from './kitchen.js';
 
 /* Runs any sequence on the full screen.
-   Sounds are queued on the audio clock well ahead, so a busy or throttled page
-   cannot make them late. The display reads the same clock, which keeps numbers
-   and ticks together. Pausing suspends that clock.
-   seq.wall: real time goes on while the phone is locked (coffee, focus, frames).
-   Without it, an interruption pauses the session (exercise). */
+   Real time drives the session; sound follows it. Sounds are queued on the audio
+   clock well ahead, so a busy page cannot make them late, and are queued again
+   whenever the sound was interrupted. Losing the sound never stops the timer.
+   seq.wall: time goes on while the phone is locked (coffee, focus, frames).
+   Without it, a locked phone pauses the session (exercise). */
 const AHEAD = 75, SAVED = 'timer.run';
 const player = new Player();
 const tone = (...a) => player.tone(...a);
@@ -22,11 +22,11 @@ const sounds = {
   hold: (t) => player.bell(t, 587, 0.8, 0.22),
   out: (t) => player.bell(t, 330, 1.4, 0.4),
 };
-let seq, epoch, wallStart, nextSecond, pump, raf, running = false, userPaused = false, shown = '', said = '', quiet;
-const elapsed = () => player.now - epoch;
+let seq, started = 0, held = 0, nextSecond, offset = 0, left = null, mutedAt = 0, pump, raf, running = false, userPaused = false, shown = '', said = '', quiet;
+const elapsed = () => (userPaused ? held : (Date.now() - started) / 1000);
 const remember = () => {
   if (!seq.wall || !running) return settings.write(SAVED, null);
-  settings.write(SAVED, userPaused ? { seq, at: elapsed() } : { seq, start: wallStart });
+  settings.write(SAVED, userPaused ? { seq, at: held } : { seq, start: started });
 };
 // A coffee or focus session survives a reload: the home screen offers to continue it.
 export function unfinished() {
@@ -37,30 +37,33 @@ export function unfinished() {
 }
 
 function schedule() {
-  if (!running || !player.on) return;
-  const until = elapsed() + AHEAD, end = total(seq) + (seq.ring ? RING : 0);
+  if (!running || userPaused || !player.on) return;
+  // Queued sounds must agree with real time; if they moved apart, queue them afresh.
+  const t = elapsed(), apart = player.now - t - offset;
+  if (Math.abs(apart) > 0.06) requeue();
+  const until = t + AHEAD, end = total(seq) + (seq.ring ? RING : 0);
   while (nextSecond <= until && nextSecond <= end) {
-    const s = soundAt(nextSecond, seq), at = epoch + nextSecond;
-    if (s && at >= player.now - 0.02) sounds[s](Math.max(at, player.now));
+    const s = soundAt(nextSecond, seq), at = offset + nextSecond;
+    if (s && at >= player.now - 0.05) sounds[s](Math.max(at, player.now));
     nextSecond++;
   }
 }
-function moveTo(t) {
+function requeue() {
   player.silence();
-  epoch = player.now + 0.05 - t;
-  wallStart = Date.now() - t * 1000;
-  nextSecond = Math.ceil(t - 1e-6);
-  schedule(); remember(); draw();
+  offset = player.now - elapsed();
+  nextSecond = Math.max(0, Math.ceil(elapsed() - 0.05));
+}
+function moveTo(t) {
+  started = Date.now() - t * 1000; held = t;
+  if (player.on) { requeue(); schedule(); }
+  remember(); draw();
 }
 
 export async function run(q, at = 0) {
   notice('');
   primeSpeech();
   seq = q;
-  if (!(await player.wake())) {
-    stop(); player.drop();
-    return notice('The sound did not start. Press Start again. If it still fails, open this page in Safari instead of from the Home Screen, or restart the iPhone.');
-  }
+  if (!(await player.wake())) player.drop();   // runs without sound and offers to bring it back
   clearTimeout(quiet);
   running = true; userPaused = false; shown = said = '';
   $('pause').textContent = 'Pause'; $('stop').textContent = 'Stop'; $('skip').hidden = !!q.noSkip;
@@ -68,7 +71,8 @@ export async function run(q, at = 0) {
   full('run');
   clearInterval(pump); pump = setInterval(schedule, 500);
   keepAwake('run', true);
-  moveTo(at);
+  mutedAt = 0;
+  moveTo(at - 0.1);
   sync();
 }
 
@@ -124,12 +128,15 @@ function draw() {
   const done = Math.min(1, (t - start) / (end - start));
   string(done, t - plucked);
   $('disc').style.setProperty('--left', `${(1 - done) * 360}deg`);
+  // Say so when the sound stays away, but not for a short interruption.
+  mutedAt = player.on || userPaused ? 0 : mutedAt || Date.now();
+  $('mute').hidden = !mutedAt || Date.now() - mutedAt < 2500;
   raf = requestAnimationFrame(draw);
 }
 
 function finish() {
   running = false; remember();
-  clearInterval(pump);
+  clearInterval(pump); $('mute').hidden = true;
   paint(seq.doneColor || 'done');
   set($('phase'), seq.doneTitle || 'Done'); set($('round'), ''); set($('note'), '');
   $('count').dataset.len = 2; $('count').dataset.still = false; $('count').style.setProperty('--wdth', 110);
@@ -151,41 +158,49 @@ function stop() {
 }
 async function togglePause() {
   if (!running) return run(seq);               // "Again" on the finished screen
-  if (player.on) { userPaused = true; remember(); await player.suspend(); keepAwake('run', false); }
-  else {
-    const at = elapsed(), was = userPaused;
-    if (!(await player.wake())) { stop(); player.drop(); return notice('The sound could not continue. Press Start to begin again.'); }
-    userPaused = false;
-    keepAwake('run', true);
-    if (was) moveTo(at); else catchUp();
+  if (!userPaused) {
+    held = elapsed(); userPaused = true;
+    player.silence(); player.suspend(); keepAwake('run', false); remember(); sync();
+  } else {
+    const at = held;
+    if (!(await player.wake())) player.drop();
+    if (!running) return;
+    userPaused = false; keepAwake('run', true);
+    moveTo(at); sync();
   }
-  sync();
 }
 function skip() {
-  if (running && player.on) moveTo(phaseAt(Math.max(0, elapsed()), seq).end);
+  if (!running) return;
+  const to = phaseAt(Math.max(0, elapsed()), seq).end;
+  if (!userPaused) return moveTo(to);
+  held = to; remember(); draw();
 }
-function catchUp() {
-  if (!running || userPaused || !player.on || !seq.wall) return;
-  const real = (Date.now() - wallStart) / 1000;
-  if (Math.abs(real - elapsed()) < 1) return;
-  const over = real >= total(seq);
-  moveTo(Math.min(real, total(seq)));
-  if (over && !seq.ring) sounds[seq.doneCue || 'done'](player.now + 0.05);
-}
-// A call, Siri or the lock screen can halt the sound; show that as a pause.
 function sync() {
   if (!running) return;
-  const paused = !player.on;
-  document.body.toggleAttribute('data-paused', paused);
-  $('pause').textContent = paused ? 'Resume' : 'Pause';
-  if (!paused) { catchUp(); schedule(); }
+  document.body.toggleAttribute('data-paused', userPaused);
+  $('pause').textContent = userPaused ? 'Resume' : 'Pause';
+  if (player.on && !userPaused) { requeue(); schedule(); }
 }
-player.onstate = sync;
+player.onstate = () => { if (player.on) sync(); };
+// Any tap can bring the sound back.
+$('run').addEventListener('click', async () => {
+  if (!running || userPaused || player.on || !mutedAt) return;
+  if (!(await player.wake())) player.drop();
+  if (running && !userPaused) sync(); else player.suspend();
+});
 document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState !== 'visible' || !running || userPaused) return;
+  if (!running || userPaused) return;
+  if (document.visibilityState !== 'visible') { left = { at: elapsed(), sound: player.now }; return; }
   keepAwake('run', true);
-  if (!player.on) await player.wake();
-  sync();
+  // Time the phone spent locked, with the sound clock standing still, does not count for exercise.
+  if (left && !seq.wall) {
+    const lost = elapsed() - left.at - (player.now - left.sound);
+    if (lost > 1) started += lost * 1000;
+  }
+  left = null;
+  if (!player.on && player.ctx) player.wake();
+  else if (player.on) { requeue(); schedule(); }
+  draw();
 });
 $('pause').addEventListener('click', togglePause);
 $('stop').addEventListener('click', stop);

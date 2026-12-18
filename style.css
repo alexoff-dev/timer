@@ -74,7 +74,7 @@ input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance:
 [data-phase=break] { background: var(--band-yellow); }
 [data-phase=done] { background: var(--band-green); color: var(--white); }
 #run {
-  height: 100dvh; display: grid; grid-template-rows: auto 1fr auto auto auto; overflow: hidden;
+  height: 100dvh; display: grid; grid-template-rows: auto 1fr auto auto auto auto; overflow: hidden;
   padding: calc(env(safe-area-inset-top) + 1.25rem) calc(env(safe-area-inset-right) + 1.25rem)
            calc(env(safe-area-inset-bottom) + 1.25rem) calc(env(safe-area-inset-left) + 1.25rem);
 }
@@ -331,3 +331,5 @@ textarea { display: block; width: 100%; margin-top: .25rem; padding: .75rem; bor
 .hms button { width: 3.75rem; height: 3rem; border-radius: 1.5rem; background: var(--white); color: var(--navy); font-size: 1.75rem; font-weight: 700; line-height: 1; transition: transform .2s cubic-bezier(.2, 2, .4, 1); }
 .hms button:active { transform: scale(.92); }
 #count[data-still=true][data-len='8'] { --fit: 27vw; }
+
+#mute { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: 1rem; background: var(--white); color: var(--navy); font-weight: 650; }

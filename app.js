@@ -1,4 +1,4 @@
-import { settings, applyAudioMode } from './sound.js';
+import { settings, applyAudioMode, speaks } from './sound.js';
 import { $, esc, tint, calm, timeOfDay } from './ui.js';
 import { run, unfinished } from './runner.js';
 import './intervals.js';
@@ -11,7 +11,7 @@ import { cookingNow } from './cooking.js';
 
 /* Settings shared by every timer */
 const boxes = [...document.querySelectorAll('[data-setting]')];
-const show = () => boxes.forEach((b) => { b.checked = settings.read('timer.' + b.dataset.setting, b.dataset.setting === 'speak'); });
+const show = () => boxes.forEach((b) => { b.checked = b.dataset.setting === 'speak' ? speaks() : settings.read('timer.' + b.dataset.setting, false); });
 boxes.forEach((b) => b.addEventListener('change', () => { settings.write('timer.' + b.dataset.setting, b.checked); show(); applyAudioMode(); }));
 show();
 

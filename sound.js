@@ -10,18 +10,19 @@ export function applyAudioMode() {
 }
 
 export class Player {
-  ctx = null; queued = []; onstate = () => {};
+  ctx = null; queued = []; onstate = () => {}; wanted = false;
   get now() { return this.ctx ? this.ctx.currentTime : 0; }
   get on() { return this.ctx?.state === 'running'; }
 
   // Call from a tap. resume() can hang on some iOS versions, so check that the clock really moves.
   async wake() {
     applyAudioMode();
+    this.wanted = true;
     if (!this.ctx) {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       this.out = this.ctx.createDynamicsCompressor();
       this.out.connect(this.ctx.destination);
-      this.ctx.onstatechange = () => this.onstate();
+      this.ctx.onstatechange = () => { this.recover(); this.onstate(); };
     }
     const ctx = this.ctx, from = ctx.currentTime;
     Promise.resolve(ctx.resume()).catch(() => {});
@@ -31,8 +32,18 @@ export class Player {
     }
     return false;
   }
-  suspend() { return this.ctx?.suspend().catch(() => {}); }
-  drop() { this.silence(); this.ctx?.close().catch(() => {}); this.ctx = null; }
+  // An iPhone interrupts the sound for speech, calls and Siri, and does not always
+  // bring it back. While sound is wanted, keep asking for it.
+  recover() {
+    clearTimeout(this.retry);
+    if (!this.wanted || !this.ctx || this.on) return;
+    this.retry = setTimeout(() => {
+      if (document.visibilityState === 'visible') Promise.resolve(this.ctx?.resume()).catch(() => {});
+      this.recover();
+    }, 400);
+  }
+  suspend() { this.wanted = false; return this.ctx?.suspend().catch(() => {}); }
+  drop() { this.wanted = false; this.silence(); this.ctx?.close().catch(() => {}); this.ctx = null; }
 
   tone(at, freq, len, gain, type = 'sine') {
     const { ctx } = this, o = ctx.createOscillator(), g = ctx.createGain();
@@ -64,14 +75,18 @@ export class Player {
   }
 }
 
+// On an iPhone or iPad speech cuts the other sounds for a moment, so there it is off until chosen.
+const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export const speaks = () => settings.read('timer.speak', !iPhone);
+
 // iPhone allows speech only after it was first used in a tap.
 let primed = false;
 export function primeSpeech() {
-  if (primed || !window.speechSynthesis) return;
+  if (primed || !speaks() || !window.speechSynthesis) return;
   primed = true; speechSynthesis.speak(new SpeechSynthesisUtterance(' '));
 }
 export function say(text) {
-  if (!settings.read('timer.speak', true) || !window.speechSynthesis) return;
+  if (!speaks() || !window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = /[а-я]/i.test(text) ? 'bg-BG' : 'en-GB';
   speechSynthesis.speak(u);

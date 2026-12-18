@@ -27,7 +27,7 @@
     <div class="g-navy"><a href="#astro">Astro frames<small data-status="astro"></small></a></div>
   </nav>
   <a class="row plainlink" href="#transfer">Move my lists to another device</a>
-  <label class="row"><span>Say names aloud</span><input data-setting="speak" type="checkbox" role="switch"></label>
+  <label class="row"><span>Say names aloud<small>On iPhone this briefly cuts the ticks and beeps</small></span><input data-setting="speak" type="checkbox" role="switch"></label>
   <label class="row"><span>Keep my music playing<small>The silent switch will then mute the timer</small></span><input data-setting="mix" type="checkbox" role="switch"></label>
 </main>
 
@@ -75,7 +75,7 @@
   </section>
 
   <section>
-    <label class="row"><span>Say the name when a timer ends</span><input data-setting="speak" type="checkbox" role="switch"></label>
+    <label class="row"><span>Say the name when a timer ends<small>On iPhone this briefly cuts the ring</small></span><input data-setting="speak" type="checkbox" role="switch"></label>
     <label class="row"><span>Keep my music playing<small>The silent switch will then mute the timer</small></span><input data-setting="mix" type="checkbox" role="switch"></label>
     <p class="note">Keep this page open while you cook. A web app cannot ring while the iPhone is locked or you are in another app. The time keeps counting, and anything you missed rings when you come back.</p>
   </section>
@@ -109,7 +109,7 @@
 
 <main data-tool="workout" data-g="blue" hidden>
   <h1>Workout</h1>
-  <p class="intro">The app says each exercise aloud. It ticks through the last three seconds.</p>
+  <p class="intro">Turn on “Say names aloud” on the home screen to hear each exercise. It ticks through the last three seconds.</p>
   <div id="workouts" class="list"></div>
   <button type="button" class="solid wide" id="w-new">New workout</button>
 </main>
@@ -203,6 +203,7 @@
   <div class="stage"><div id="disc" aria-hidden="true"></div><div id="count" role="timer" aria-live="off"></div></div>
   <svg id="string" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path/><path id="bar"/></svg>
   <p id="next"></p>
+  <p id="mute" role="status" hidden>The sound is off. Tap the screen to bring it back.</p>
   <div class="controls">
     <button id="stop" type="button">Stop</button>
     <button id="pause" type="button">Pause</button>
